@@ -1,3 +1,39 @@
+# Crypto dataset readiness
+
+[Analysis](study.py) · [Tests](test_study.py) · [Original work](Starter_Files/crypto_clustering.ipynb)
+
+Measure how many asset records remain usable after filtering by trading status and mined supply.
+
+## What the results show
+
+The companion Lambda handler uses the four supplied Lex fixtures. The demo accepts ages 1–65 and a minimum amount of 5,000. These educational boundaries are configurable examples. No AWS deployment is required.
+
+## Explore the results
+
+Open `docs/index.html` in a browser after cloning. Choose a metric, filter rows by label and export the displayed data as CSV. The report works offline.
+
+To rebuild the report and run its tests from this directory, use Python 3.10+ with the standard library.
+
+```sh
+python3 study.py
+python3 -m unittest -v test_study
+```
+
+## Method and limits
+
+Group rows by the supplied proof type. Keep trading assets with positive mined supply. This profile checks inputs for the clustering exercise. The separate Lex fixture tests run offline.
+
+**Data source** — Original crypto_data.csv training snapshot.
+
+## Project history
+
+This analysis extends the original coursework. The tests cover the new analysis and its documented fixtures. Legacy notebooks and integrations may require their original environment.
+
+The original notebook is available through the link above for inspection without execution.
+
+<details>
+<summary>Original project notes and credits</summary>
+
 # Unit 13 Homework Assignment - The Power of the Cloud and Unsupervised Learning
 
 ## Option 2: Clustering Crypto
@@ -260,3 +296,5 @@ Perform the following tasks:
 ---
 
 © 2021 Trilogy Education Services, a 2U, Inc. brand. All Rights Reserved.
+
+</details>

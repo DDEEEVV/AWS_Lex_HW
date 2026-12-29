@@ -1,30 +1,5 @@
-### Required Libraries ###
-from datetime import datetime
-from dateutil.relativedelta import relativedelta
-
-### Functionality Helper Functions ###
-def parse_int(n):
-    """
-    Securely converts a non-integer value to integer.
-    """
-    try:
-        return int(n)
-    except ValueError:
-        return float("nan")
-
-
-def build_validation_result(is_valid, violated_slot, message_content):
-    """
-    Define a result message structured as Lex response.
-    """
-    if message_content is None:
-        return {"isValid": is_valid, "violatedSlot": violated_slot}
-
-    return {
-        "isValid": is_valid,
-        "violatedSlot": violated_slot,
-        "message": {"contentType": "PlainText", "content": message_content},
-    }
+"""Offline Lex v1 exercise with illustrative input rules."""
+from decimal import Decimal, InvalidOperation
 
 
 ### Dialog Actions Helper Functions ###
@@ -86,45 +61,36 @@ def recommend_portfolio(intent_request):
     Performs dialog management and fulfillment for recommending a portfolio.
     """
 
-    first_name = get_slots(intent_request)["firstName"]
-    age = get_slots(intent_request)["age"]
-    investment_amount = get_slots(intent_request)["investmentAmount"]
-    risk_level = get_slots(intent_request)["riskLevel"]
-    source = intent_request["invocationSource"]
-
-    if source == "DialogCodeHook":
-        # Perform basic validation on the supplied input slots.
-        # Use the elicitSlot dialog action to re-prompt
-        # for the first violation detected.
-
-        ### YOUR DATA VALIDATION CODE STARTS HERE ###
-
-        ### YOUR DATA VALIDATION CODE ENDS HERE ###
-
-        # Fetch current session attibutes
-        output_session_attributes = intent_request["sessionAttributes"]
-
-        return delegate(output_session_attributes, get_slots(intent_request))
-
-    # Get the initial investment recommendation
-
-    ### YOUR FINAL INVESTMENT RECOMMENDATION CODE STARTS HERE ###
-
-    ### YOUR FINAL INVESTMENT RECOMMENDATION CODE ENDS HERE ###
-
-    # Return a message with the initial recommendation based on the risk level.
-    return close(
-        intent_request["sessionAttributes"],
-        "Fulfilled",
-        {
-            "contentType": "PlainText",
-            "content": """{} thank you for your information;
-            based on the risk level you defined, my recommendation is to choose an investment portfolio with {}
-            """.format(
-                first_name, initial_recommendation
-            ),
-        },
-    )
+    slots = dict(get_slots(intent_request))
+    session = intent_request.get("sessionAttributes") or {}
+    name = intent_request["currentIntent"]["name"]
+    examples = {"Low": "lower variability", "Medium": "moderate variability",
+                "High": "higher variability"}
+    try:
+        age = int(slots.get("age") or 0)
+    except (ValueError, TypeError):
+        age = 0
+    try:
+        amount = Decimal(str(slots.get("investmentAmount")))
+    except InvalidOperation:
+        amount = Decimal(0)
+    checks = [
+        ("firstName", bool(str(slots.get("firstName") or "").strip()), "Enter a first name."),
+        ("age", 1 <= age <= 65, "Enter an age from 1 to 65 for this exercise."),
+        ("investmentAmount", amount.is_finite() and amount >= 5000,
+         "The sample minimum is $5,000."),
+        ("riskLevel", slots.get("riskLevel") in examples, "Choose Low, Medium or High."),
+    ]
+    for key, valid, message in checks:
+        if not valid:
+            slots[key] = None
+            return elicit_slot(session, name, slots, key,
+                               {"contentType":"PlainText", "content":message})
+    if intent_request["invocationSource"] == "DialogCodeHook":
+        return delegate(session, slots)
+    scenario = examples[slots["riskLevel"]]
+    return close(session, "Fulfilled", {"contentType":"PlainText",
+                  "content":f"Your selected sample portfolio illustrates {scenario}."})
 
 
 ### Intents Dispatcher ###
